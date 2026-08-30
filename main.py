@@ -1,58 +1,54 @@
 from pathlib import Path
-import re
+from re import fullmatch
+
+def parse_hours_minutes(raw_time_str: str) -> (int, int):
+    """Helper function used to parse user input strings with hours and minutes in them."""
+    hours: int = 0
+    minutes: int = 0
+    tmp: str = ""
+    for c in raw_time_str:
+        match c:
+            case 'h':
+                hours = int(tmp)
+                tmp = ""
+            case 'm':
+                minutes = int(tmp)
+                tmp = ""
+            case c if fullmatch(r"[0-9]", c):
+                tmp += c
+    return (hours, minutes)
 
 class Item:
     def __init__(self, num: int, item_info: str):
         (time_amount, item_name) = tuple(item_info.split(' ', 1))
-        self._num = num
-        self._item_name = item_name
-        
-        self._hours = 0
-        self._minutes = 0
-        tmp = ""
-        for c in time_amount:
-            match c:
-                case 'h':
-                    self._hours = int(tmp)
-                    tmp = ""
-                case 'm':
-                    self._minutes = int(tmp)
-                    tmp = ""
-                case c if re.fullmatch(r"[0-9]", c):
-                    tmp += c
-        self._total_minutes = (self._hours * 60) + self._minutes
+        self._num: int = num
+        self._item_name: str = item_name
+        self._hours: int = 0
+        self._minutes: int = 0
+        (self._hours, self._minutes) = parse_hours_minutes(time_amount)
+        self._total_minutes: int = (self._hours * 60) + self._minutes
 
-    def get_total_minutes(self):
+    def get_total_minutes(self) -> int:
+        """Gets the total minutes of the item."""
         return self._total_minutes
 
     def __str__(self):
         return f"{self._num}. {self._hours}h{self._minutes}m  {self._item_name}"
 
 if __name__ == '__main__':
-    input_str = ""
-    counter = 1
-    items = []
-    tally = 0
-    max_time_str = None
+    input_str: str = ""
+    counter: int = 1
+    items: list[Item] = []
+    tally: int = 0
 
-    max_time_str = input("How much time are you working today? (Ex: 1h30m): ")
+    max_time_str: str = input("How much time are you working today? (Ex: 1h30m): ")
 
-    tmp = ""
-    max_time_minutes = 0
-    for c in max_time_str:
-        match c:
-            case 'h':
-                max_time_minutes += int(tmp) * 60
-                tmp = ""
-            case 'm':
-                max_time_minutes += int(tmp)
-                tmp = ""
-            case c if re.fullmatch(r"[0-9]", c):
-                tmp += c
+    (hours, minutes) = parse_hours_minutes(max_time_str)
+    max_time_minutes: int = (hours * 60) + minutes
 
     while tally != max_time_minutes and (input_str := input(f"{counter}. ")):
-        time_str = input_str.split(' ')[0]
-        if 'h' not in time_str and 'm' not in time_str:
+        space_index: int = input_str.index(' ')
+        if 'h' not in input_str[0:space_index] and 'm' not in input_str[0:space_index]:
             print(f"WRONG syntax: {input_str}. Need 'h' for hours and 'm' for minutes")
             continue
         item = Item(counter, input_str)
@@ -61,11 +57,11 @@ if __name__ == '__main__':
         tally += item.get_total_minutes()
     
     print("- - -")
-    for item in items:
-        print(f"{item}")
-    
     timeblock_plan_file = Path.home() / "timeblock.md"
-    with open(timeblock_plan_file, "w", encoding="utf-8") as f:
-        f.write("# Time Block Plan\n\n")
+    with open(timeblock_plan_file, "w", encoding="utf-8") as plan_file:
+        plan_file.write("# Time Block Plan\n\n")
         for item in items:
-            f.write(f"{item}\n")
+            plan_file.write(f"{item}\n")
+        left_over_time: int = max_time_minutes - tally
+        plan_file.write(f"\nTime left: {left_over_time // 60}h {left_over_time % 60}m")
+    print("Time blocking saved! Check your home directory for a timeblock.md file.")
