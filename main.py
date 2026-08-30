@@ -1,3 +1,5 @@
+# TymeBlocker Copyright 2026 Richard Varela (rvare)
+
 from pathlib import Path
 from re import fullmatch
 
@@ -56,7 +58,6 @@ if __name__ == '__main__':
         items.append(item)
         tally += item.get_total_minutes()
     
-    print("- - -")
     timeblock_plan_file = Path.home() / "timeblock.md"
     with open(timeblock_plan_file, "w", encoding="utf-8") as plan_file:
         plan_file.write("# Time Block Plan\n\n")
@@ -64,4 +65,4 @@ if __name__ == '__main__':
             plan_file.write(f"{item}\n")
         left_over_time: int = max_time_minutes - tally
         plan_file.write(f"\nTime left: {left_over_time // 60}h {left_over_time % 60}m")
-    print("Time blocking saved! Check your home directory for a timeblock.md file.")
+    print("- - -\nTime blocking saved! Check your home directory for a timeblock.md file.")
