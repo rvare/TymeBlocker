@@ -20,6 +20,10 @@ def parse_hours_minutes(raw_time_str: str) -> (int, int):
                 tmp += c
     return (hours, minutes)
 
+def validate_time(input_time: str) -> bool:
+    """Used to validate user input for time."""
+    return fullmatch(r"[0-9]h[0-9][0-9]m|[0-9]h|[0-9][0-9]m", input_time) != None
+
 class Item:
     def __init__(self, num: int, item_info: str):
         (time_amount, item_name) = tuple(item_info.split(' ', 1))
@@ -43,14 +47,18 @@ if __name__ == '__main__':
     items: list[Item] = []
     tally: int = 0
 
-    max_time_str: str = input("How much time are you working today? (Ex: 1h30m): ")
+    while max_time_str := input("How much time are you working today? (Ex: 1h30m): "):
+        if validate_time(max_time_str):
+            break
+        else:
+            print(f"WRONG syntax: {max_time_str}. Need 'h' for hours and 'm' for minutes")
 
     (hours, minutes) = parse_hours_minutes(max_time_str)
     max_time_minutes: int = (hours * 60) + minutes
 
     while tally != max_time_minutes and (input_str := input(f"{counter}. ")):
         space_index: int = input_str.index(' ')
-        if 'h' not in input_str[0:space_index] and 'm' not in input_str[0:space_index]:
+        if not validate_time(input_str[0:space_index]):
             print(f"WRONG syntax: {input_str}. Need 'h' for hours and 'm' for minutes")
             continue
         item = Item(counter, input_str)
